@@ -22,6 +22,17 @@ Nas tabelas: **ret** = tempo de retorno (fim − criação), **resp** = tempo
 médio de resposta (de desbloquear até ser escalonado), **pronto** = tempo
 total no estado pronto.
 
+## Processos em cada cenário
+
+Em todos os cenários o SO cria só o init (pid 1), e os outros são criados a
+partir dele. O SO conta o init junto em "processos criados".
+
+| cenário | processos | quais |
+|---|---:|---|
+| carga mista (`CEN_MISTO`, seções 1 e 2) | 4 | init, cpu(40), cpu(20) e eco(4); os três disputam a CPU ao mesmo tempo |
+| só CPU (`CEN_CPU`, seção 3) | 5 | init, cpu(40), cpu(30), cpu(20) e cpu(10); os quatro ao mesmo tempo |
+| testes (`CEN_TESTES`, seção 4) | 17 | init e mais 16, criados em grupos (no máximo 8 ao mesmo tempo) |
+
 ## 1. Carga mista, quantum 5
 
 | escalonador | tempo total | preempções | ret cpu(40) | ret cpu(20) | eco: vezes bloqueado | eco: pronto | eco: resp |
@@ -87,6 +98,21 @@ total no estado pronto.
   antes (97 em vez de 155).
 - Prioridade fica quase igual ao round-robin: todos gastam o quantum inteiro,
   a prioridade de todos vai pra perto de 1 e aí vale a ordem da fila.
+
+## 4. Testes
+
+Processos criados em cada grupo do cenário de testes:
+
+| grupo | processos | pids |
+|---|---|---|
+| [1] erros | nenhum (`cria("xyz")` devolve -1) | - |
+| [2] proteção | 3 proibido, um de cada vez | 2, 3, 4 |
+| [3] processo que termina sozinho | 1 filho | 5 |
+| [4] matar outro processo | 1 laco | 6 |
+| [5] processo que cria processos | 1 pai, que cria 2 filhos | 7, 8, 9 |
+| [6] tabela cheia | 7 laco; o 8º devolve -1, porque o init ocupa uma das 8 entradas | 10 a 16 |
+| [7] leitura | 1 eco | 17 |
+| total | 17, contando o init | 1 a 17 |
 
 ## Conclusões
 
